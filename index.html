@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luau & UI Studio — Browser Workspace</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>Luau & UI Studio</h1>
+          <p class="subtitle">Minimalist browser builder • Memory • Net & MCP ready</p>
+        </div>
+      </div>
+
+      <div class="mode-bar" role="tablist" aria-label="Moduri de lucru">
+        <button class="mode-btn active" data-mode="BUILD">BUILD</button>
+        <button class="mode-btn" data-mode="UPDATE">UPDATE</button>
+        <button class="mode-btn" data-mode="AUDIT">AUDIT</button>
+        <button class="mode-btn" data-mode="LEARN">LEARN</button>
+        <button class="mode-btn" data-mode="MCP">MCP</button>
+      </div>
+
+      <div class="status-group">
+        <span id="mcpStatus" class="status-pill offline">MCP: Offline</span>
+        <button id="openSettingsBtn" class="ghost-btn">Config</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Stanga: Memorie invatata + Istoric versiuni -->
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Memorie & Lecții</h2>
+            <button id="addLessonBtn" class="mini-btn">+ Lecție</button>
+          </div>
+          <p class="panel-note">Reguli și pattern-uri curate salvate din ce a mers.</p>
+          <ul id="memoryList" class="item-list"></ul>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Versiuni</h2>
+            <button id="clearVersionsBtn" class="mini-btn danger">Golire</button>
+          </div>
+          <ul id="versionsList" class="item-list"></ul>
+        </section>
+      </aside>
+
+      <!-- Centru: Cerere vaga/scurta + Cautare net / Browser + MCP -->
+      <section class="center-col">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Cerere (poate fi scurtă sau vagă)</h2>
+            <span id="activeModeBadge" class="badge">MOD: BUILD</span>
+          </div>
+          <textarea
+            id="promptInput"
+            rows="4"
+            placeholder="Ex: vreau un shop curat cu bani si upgrades fara haos vizual, sau zi-mi ce sa schimb la codul actual..."
+          ></textarea>
+
+          <div class="action-row">
+            <button id="generateBtn" class="primary-btn">Generează curat</button>
+            <button id="saveVersionBtn" class="secondary-btn">Salvează versiune</button>
+            <button id="learnFromOutputBtn" class="secondary-btn">Învață din cod</button>
+          </div>
+        </div>
+
+        <!-- Cautare pe net + extragere curata din browser/URL -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Căutare Net & Extragere Pagină</h2>
+            <span class="muted-small">Doar text util & cod</span>
+          </div>
+          <div class="inline-form">
+            <input
+              id="searchQueryInput"
+              type="text"
+              placeholder="Caută doc Luau / UI (ex: UIListLayout TweenService Roblox)"
+            />
+            <button id="searchNetBtn" class="secondary-btn">Caută</button>
+          </div>
+          <div class="inline-form">
+            <input
+              id="pageUrlInput"
+              type="url"
+              placeholder="URL pagină/doc de extras curat (opțional)"
+            />
+            <button id="extractUrlBtn" class="secondary-btn">Extrage</button>
+          </div>
+          <div id="netContextBox" class="context-box" aria-live="polite">
+            Nicio sursă externă încărcată încă.
+          </div>
+        </div>
+
+        <!-- Panou MCP -->
+        <div id="mcpPanel" class="panel">
+          <div class="panel-head">
+            <h2>MCP Bridge & Unelte</h2>
+            <button id="testMcpBtn" class="secondary-btn">Test conexiune</button>
+          </div>
+          <p class="panel-note">
+            Conectează interfața la un endpoint MCP / bridge local pentru citire-scriere fișiere și acțiuni directe.
+          </p>
+          <div class="inline-form">
+            <input
+              id="mcpFilePathInput"
+              type="text"
+              placeholder="Cale fișier țintă (ex: src/ui/ShopController.client.lua)"
+            />
+            <button id="mcpSendFileBtn" class="secondary-btn">Trimite spre MCP</button>
+          </div>
+          <div id="mcpLogBox" class="context-box">
+            MCP pregătit. Configurează URL-ul din butonul Config și apasă Test conexiune.
+          </div>
+        </div>
+      </section>
+
+      <!-- Dreapta: Cod Luau + Audit / Note -->
+      <aside class="right-col">
+        <div class="panel full-height">
+          <div class="panel-head">
+            <h2>Cod Luau & Structură</h2>
+            <div class="head-actions">
+              <button id="auditBtn" class="mini-btn">Verifică erori</button>
+              <button id="copyCodeBtn" class="mini-btn">Copiază</button>
+            </div>
+          </div>
+
+          <div id="auditBanner" class="audit-box">
+            Audit: gata de verificare (referințe, nil checks, layout curat).
+          </div>
+
+          <textarea
+            id="codeEditor"
+            class="code-area"
+            spellcheck="false"
+            aria-label="Editor cod Luau"
+          ></textarea>
+
+          <div class="notes-block">
+            <label for="assumptionsBox">Presupuneri & Pași rapizi în Roblox Studio</label>
+            <textarea
+              id="assumptionsBox"
+              rows="4"
+              readonly
+            ></textarea>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal Configurare (API optional + Net Search endpoint + MCP Bridge) -->
+  <dialog id="settingsModal" class="modal">
+    <form method="dialog" class="modal-card">
+      <div class="panel-head">
+        <h2>Configurare Browser & MCP</h2>
+        <button id="closeSettingsBtn" type="button" class="mini-btn">Închide</button>
+      </div>
+
+      <label class="field-label">
+        MCP Bridge / Server URL (opțional)
+        <input id="cfgMcpUrl" type="text" placeholder="http://127.0.0.1:3001/mcp" />
+      </label>
+
+      <label class="field-label">
+        Endpoint căutare / extragere web (opțional, pentru căutare live din browser)
+        <input id="cfgWebEndpoint" type="text" placeholder="http://127.0.0.1:3001/web" />
+      </label>
+
+      <label class="field-label">
+        Endpoint LLM compatibil chat (opțional, dacă vrei generare AI live)
+        <input id="cfgLlmUrl" type="text" placeholder="http://127.0.0.1:3001/v1/chat/completions" />
+      </label>
+
+      <label class="field-label">
+        Model / Cheie (opțional)
+        <input id="cfgModel" type="text" placeholder="default-model" />
+      </label>
+
+      <div class="action-row">
+        <button id="saveSettingsBtn" type="button" class="primary-btn">Salvează setările</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
